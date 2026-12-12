@@ -4,9 +4,10 @@ use ratatui::style::{Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Clear, Gauge, Paragraph, Wrap};
 
-use crate::app::PopupState;
+use crate::app::{EditState, EditTarget, PopupState};
 use crate::core::format_bytes;
 use crate::theme;
+use crate::ui::settings::truncate_left;
 
 pub fn render(frame: &mut Frame, popup: &PopupState, area: Rect) {
     match popup {
@@ -221,6 +222,65 @@ pub fn render(frame: &mut Frame, popup: &PopupState, area: Rect) {
             frame.render_widget(Paragraph::new(lines), inner);
         }
     }
+}
+
+pub fn render_edit_modal(frame: &mut Frame, edit: &EditState, area: Rect) {
+    let (title, description) = match edit.target {
+        EditTarget::OutputPath => (
+            " Edit Output Path ",
+            "Enter output file path (relative or absolute):",
+        ),
+        EditTarget::CustomExt => (
+            " Edit Custom Extensions ",
+            "Enter comma-separated extensions (e.g. csv,tsv,log):",
+        ),
+        EditTarget::HeaderRows => (" Edit Header Rows ", "Enter header row count (0-999):"),
+    };
+
+    let rect = centered_rect(76, 8, area);
+    frame.render_widget(Clear, rect);
+    let block = theme::popup_block(title, theme::ACCENT_CYAN);
+    let inner = block.inner(rect);
+    frame.render_widget(block, rect);
+
+    let input_width = (inner.width as usize).saturating_sub(4).max(10);
+    let visible_input = truncate_left(&format!("{}▏", edit.buffer), input_width);
+
+    let [desc_area, input_area, hint_area] = Layout::vertical([
+        Constraint::Length(2),
+        Constraint::Length(2),
+        Constraint::Length(2),
+    ])
+    .areas(inner);
+
+    frame.render_widget(
+        Paragraph::new(Line::from(Span::styled(
+            format!("  {description}"),
+            Style::new().fg(theme::FG_SECONDARY),
+        ))),
+        desc_area,
+    );
+
+    frame.render_widget(
+        Paragraph::new(Line::from(Span::styled(
+            format!(" {visible_input} "),
+            Style::new()
+                .fg(theme::ACCENT_YELLOW)
+                .bg(theme::BG_HIGHLIGHT)
+                .add_modifier(Modifier::BOLD),
+        ))),
+        input_area,
+    );
+
+    frame.render_widget(
+        Paragraph::new(Line::from(vec![
+            Span::styled("  [Enter]", Style::new().fg(theme::ACCENT_GREEN)),
+            Span::styled(" Confirm    ", Style::new().fg(theme::FG_SECONDARY)),
+            Span::styled("[Esc]", Style::new().fg(theme::ACCENT_RED)),
+            Span::styled(" Cancel", Style::new().fg(theme::FG_SECONDARY)),
+        ])),
+        hint_area,
+    );
 }
 
 fn centered_rect(percent_x: u16, height: u16, area: Rect) -> Rect {

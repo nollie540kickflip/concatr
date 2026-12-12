@@ -53,5 +53,12 @@ pub fn render(frame: &mut Frame, app: &mut App) {
 
     if let Some(popup_state) = app.popup.clone() {
         popup::render(frame, &popup_state, area);
+    } else if let Some(edit_state) = app.editing.clone()
+        && matches!(
+            edit_state.target,
+            crate::app::EditTarget::OutputPath | crate::app::EditTarget::CustomExt
+        )
+    {
+        popup::render_edit_modal(frame, &edit_state, area);
     }
 }

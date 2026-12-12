@@ -62,7 +62,7 @@ Options:
 | `j` / `k` / `↓` / `↑` | 設定項目を移動 |
 | `l` / `→` / `Space` / `+` | 選択肢を次へ切替 / `Header Rows` を +1 |
 | `h` / `←` / `-` | 選択肢を前へ切替 / `Header Rows` を -1 |
-| `Enter` | 自由入力項目（`Custom Ext`, `Header Rows`, `Output Path`）のインライン編集を開始 |
+| `Enter` | 自由入力項目の編集を開始（`Custom Ext`・`Output Path` は入力モーダル、`Header Rows` はインライン編集） |
 
 ### ペイン 4: Preview
 
@@ -72,7 +72,7 @@ Options:
 | `PageDown` / `PageUp` | プレビューを 10 行下 / 上にスクロール |
 | `g` / `Home` | プレビュー先頭へ戻る |
 
-### インライン編集モード（Settings 内）
+### テキスト編集モード（Settings 入力モーダル / インライン編集）
 
 | キー | 動作 |
 | :--- | :--- |
