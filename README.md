@@ -76,5 +76,6 @@ concatr /path/to/data
 - **[Reference: CLI・キーバインド・仕様リファレンス](docs/reference/cli-and-keybindings.md)** — 全キーバインド、設定項目、対応文字コード・BOM・安全ガードの完全一覧
 
 ### 開発者向け
+- **[How-to Guide: CI / リリース運用ガイド](docs/how-to/ci-and-release.md)** — GitHub Actions（CI / マルチプラットフォームバイナリ自動配布）の構成とリリース手順
 - **[Explanation: アーキテクチャと設計判断](docs/explanation/architecture.md)** — TEA 構成、`core/`・`ui/` の責務分離、ストリーミング結合の仕組み
 - **[Explanation: デザインシステム（Tokyo Night）](docs/explanation/design-system.md)** — Penpot `Ratatui TUI Design Kit` と `src/theme.rs` の対応関係
