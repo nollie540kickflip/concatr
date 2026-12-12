@@ -7,6 +7,13 @@
       "source": "JuliusBrussee/caveman",
       "sourceType": "github"
     },
+    "documentation-writer": {
+      "commit": "661f6a79af554bc8dde726805b757a35b3a6224a",
+      "computedHash": "b2de0a266264b7a994d9bf1b771d3b35ab3780d16ccd658ffceb2936d3df1db6",
+      "skillPath": "skills/documentation-writer/SKILL.md",
+      "source": "github/awesome-copilot",
+      "sourceType": "github"
+    },
     "ratatui-tui": {
       "commit": "8628309dc56e9cbeee54a6e472a902eb16021021",
       "computedHash": "48d2e321346546eb8894e372a96c0237a5991ef68a064a7a159643e4c1d6af40",
