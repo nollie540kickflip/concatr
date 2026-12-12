@@ -5,8 +5,9 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver};
 use std::thread;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
+use ratatui::layout::Rect;
 use ratatui::widgets::ListState;
 
 use crate::core::encoding::{ConcreteEncoding, InputEncoding, NewlineMode, OutputEncoding};
@@ -17,6 +18,16 @@ use crate::core::scanner::{
 };
 
 const MAX_PREVIEW_LINES: usize = 100;
+const DOUBLE_CLICK_THRESHOLD: Duration = Duration::from_millis(400);
+
+#[derive(Debug, Clone, Copy, Default)]
+pub struct UiAreas {
+    pub browser: Rect,
+    pub queue: Rect,
+    pub settings: Rect,
+    pub preview: Rect,
+    pub popup: Option<Rect>,
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FocusPane {
@@ -143,6 +154,10 @@ pub struct App {
     pub status_message: Option<String>,
     pub popup: Option<PopupState>,
 
+    // Mouse hit-testing & double-click tracking
+    pub areas: UiAreas,
+    last_click: Option<(Instant, u16, u16)>,
+
     // Background merge worker
     merge_rx: Option<Receiver<MergeEvent>>,
     merge_cancel: Option<Arc<AtomicBool>>,
@@ -182,6 +197,8 @@ impl App {
             preview_scroll: 0,
             status_message: None,
             popup: None,
+            areas: UiAreas::default(),
+            last_click: None,
             merge_rx: None,
             merge_cancel: None,
         };
@@ -191,6 +208,25 @@ impl App {
 
     pub fn total_queue_bytes(&self) -> u64 {
         self.queue.iter().map(|item| item.size).sum()
+    }
+
+    /// Registers a left-click at `(col, row)` and returns `true` if it qualifies as a double-click.
+    pub fn register_click(&mut self, col: u16, row: u16) -> bool {
+        let now = Instant::now();
+        let is_double = self
+            .last_click
+            .is_some_and(|(prev_time, prev_col, prev_row)| {
+                prev_col == col
+                    && prev_row == row
+                    && now.duration_since(prev_time) <= DOUBLE_CLICK_THRESHOLD
+            });
+        if is_double {
+            // Reset so a rapid triple-click does not fire a second double-click immediately.
+            self.last_click = None;
+        } else {
+            self.last_click = Some((now, col, row));
+        }
+        is_double
     }
 
     pub fn resolved_input_encoding(&self) -> ConcreteEncoding {

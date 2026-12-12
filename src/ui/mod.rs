@@ -45,6 +45,12 @@ pub fn render(frame: &mut Frame, app: &mut App) {
             .spacing(1)
             .areas(top_right_area);
 
+    app.areas.browser = browser_area;
+    app.areas.queue = queue_area;
+    app.areas.settings = settings_area;
+    app.areas.preview = preview_area;
+    app.areas.popup = None;
+
     browser::render(frame, app, browser_area);
     queue::render(frame, app, queue_area);
     settings::render(frame, app, settings_area);
@@ -52,13 +58,13 @@ pub fn render(frame: &mut Frame, app: &mut App) {
     footer::render(frame, app, footer_area);
 
     if let Some(popup_state) = app.popup.clone() {
-        popup::render(frame, &popup_state, area);
+        app.areas.popup = Some(popup::render(frame, &popup_state, area));
     } else if let Some(edit_state) = app.editing.clone()
         && matches!(
             edit_state.target,
             crate::app::EditTarget::OutputPath | crate::app::EditTarget::CustomExt
         )
     {
-        popup::render_edit_modal(frame, &edit_state, area);
+        app.areas.popup = Some(popup::render_edit_modal(frame, &edit_state, area));
     }
 }

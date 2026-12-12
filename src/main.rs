@@ -5,12 +5,30 @@ mod theme;
 mod ui;
 
 use std::env;
+use std::io;
 use std::path::PathBuf;
 
 use clap::Parser;
 use color_eyre::eyre::{Result, WrapErr};
+use crossterm::event::{DisableMouseCapture, EnableMouseCapture};
+use crossterm::execute;
 
 use crate::app::App;
+
+struct MouseCaptureGuard;
+
+impl MouseCaptureGuard {
+    fn enable() -> Result<Self> {
+        execute!(io::stdout(), EnableMouseCapture).wrap_err("Failed to enable mouse capture")?;
+        Ok(Self)
+    }
+}
+
+impl Drop for MouseCaptureGuard {
+    fn drop(&mut self) {
+        let _ = execute!(io::stdout(), DisableMouseCapture);
+    }
+}
 
 #[derive(Debug, Parser)]
 #[command(
@@ -41,6 +59,7 @@ fn main() -> Result<()> {
     let mut app = App::new(initial_dir);
 
     ratatui::run(|terminal| -> Result<()> {
+        let _mouse_guard = MouseCaptureGuard::enable()?;
         while !app.should_quit {
             terminal.draw(|frame| ui::render(frame, &mut app))?;
             event::handle_events(&mut app)?;

@@ -9,7 +9,7 @@ use crate::core::format_bytes;
 use crate::theme;
 use crate::ui::settings::truncate_left;
 
-pub fn render(frame: &mut Frame, popup: &PopupState, area: Rect) {
+pub fn render(frame: &mut Frame, popup: &PopupState, area: Rect) -> Rect {
     match popup {
         PopupState::ConfirmOverwrite { output_path } => {
             let rect = centered_rect(60, 9, area);
@@ -40,6 +40,7 @@ pub fn render(frame: &mut Frame, popup: &PopupState, area: Rect) {
             ])
             .wrap(Wrap { trim: false });
             frame.render_widget(content, inner);
+            rect
         }
         PopupState::Merging {
             file_index,
@@ -102,6 +103,7 @@ pub fn render(frame: &mut Frame, popup: &PopupState, area: Rect) {
                 Span::styled(" Cancel merge", Style::new().fg(theme::FG_MUTED)),
             ]));
             frame.render_widget(hint, hint_area);
+            rect
         }
         PopupState::Completed(summary) => {
             let rect = centered_rect(64, 10, area);
@@ -141,6 +143,7 @@ pub fn render(frame: &mut Frame, popup: &PopupState, area: Rect) {
             ])
             .wrap(Wrap { trim: false });
             frame.render_widget(content, inner);
+            rect
         }
         PopupState::Error(msg) => {
             let rect = centered_rect(64, 9, area);
@@ -163,9 +166,10 @@ pub fn render(frame: &mut Frame, popup: &PopupState, area: Rect) {
             ])
             .wrap(Wrap { trim: false });
             frame.render_widget(content, inner);
+            rect
         }
         PopupState::Help => {
-            let rect = centered_rect(72, 18, area);
+            let rect = centered_rect(72, 20, area);
             frame.render_widget(Clear, rect);
             let block = theme::popup_block(" Keybindings Help ", theme::ACCENT_CYAN);
             let inner = block.inner(rect);
@@ -197,6 +201,8 @@ pub fn render(frame: &mut Frame, popup: &PopupState, area: Rect) {
                     "Enter                 : Edit custom ext / rows / output path",
                 ),
                 ("4. Preview", "j/k / PgUp / PgDn / g : Scroll preview"),
+                ("Mouse", "Click / Double-click  : Focus, select, open/edit"),
+                ("", "Scroll wheel          : Scroll pane under cursor"),
             ];
 
             let mut lines: Vec<Line> = rows
@@ -220,11 +226,12 @@ pub fn render(frame: &mut Frame, popup: &PopupState, area: Rect) {
             ]));
 
             frame.render_widget(Paragraph::new(lines), inner);
+            rect
         }
     }
 }
 
-pub fn render_edit_modal(frame: &mut Frame, edit: &EditState, area: Rect) {
+pub fn render_edit_modal(frame: &mut Frame, edit: &EditState, area: Rect) -> Rect {
     let (title, description) = match edit.target {
         EditTarget::OutputPath => (
             " Edit Output Path ",
@@ -281,6 +288,7 @@ pub fn render_edit_modal(frame: &mut Frame, edit: &EditState, area: Rect) {
         ])),
         hint_area,
     );
+    rect
 }
 
 fn centered_rect(percent_x: u16, height: u16, area: Rect) -> Rect {
