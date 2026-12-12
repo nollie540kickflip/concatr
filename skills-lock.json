@@ -1,0 +1,26 @@
+{
+  "skills": {
+    "caveman-commit": {
+      "commit": "c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97",
+      "computedHash": "2c1472fb59eedd3cfba0b6512dc470a00287343ade421db55c21a6fb52afbe86",
+      "skillPath": "skills/caveman-commit/SKILL.md",
+      "source": "JuliusBrussee/caveman",
+      "sourceType": "github"
+    },
+    "ratatui-tui": {
+      "commit": "8628309dc56e9cbeee54a6e472a902eb16021021",
+      "computedHash": "48d2e321346546eb8894e372a96c0237a5991ef68a064a7a159643e4c1d6af40",
+      "skillPath": "ai/skills/ratatui-tui/SKILL.md",
+      "source": "blacktop/dotfiles",
+      "sourceType": "github"
+    },
+    "rust-best-practices": {
+      "commit": "02e1fc572a830921a7109d34b566289d05117389",
+      "computedHash": "7e12e68aa50152eb7ba9ea1f88ca5380c846ea0175f8ab6788bb79b7faf12ca0",
+      "skillPath": "skills/rust-best-practices/SKILL.md",
+      "source": "apollographql/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
